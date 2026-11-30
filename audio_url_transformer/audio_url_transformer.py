@@ -3,12 +3,17 @@ from logging import getLogger
 logger = getLogger('audio_url_transformer')
 
 import re
+import time
 from . import resolve
 from . import soundcloud
 
 
 class AudioURLTransformer(object):
  audio_extensions = ('.mp3', '.wav', '.ogg', '.flac', '.wma', '.m4a', '.aac', '.mp4')
+ # YouTube marks some formats with available_at, a Unix time a few seconds after
+ # extraction. Fetching the URL earlier gets 403, so the bare URL is held back
+ # until then (as yt-dlp's own downloader does), waiting at most this many seconds.
+ max_available_at_wait = 10
 
  def __init__(self, soundcloud_client_id=None):
   if soundcloud_client_id:
@@ -61,8 +66,18 @@ class AudioURLTransformer(object):
   info = self.youtube_dl.extract_info(url, download=False, process=False)
   for format in [i for i in info['formats'] if i['format_id'] in format_ids]:
    if format['url']:
+    self.wait_until_available(format)
     return format['url']
   raise ValueError("Unable to find URL for format IDs %r" % format_ids)
+
+ def wait_until_available(self, format):
+  available_at = format.get('available_at')
+  if not available_at:
+   return
+  wait = min(available_at - time.time(), self.max_available_at_wait)
+  if wait > 0:
+   logger.debug("Waiting %.1fs for format %s to become available", wait, format.get('format_id'))
+   time.sleep(wait)
 
  def transform_youtube(self, url):
     return self.youtube_dl_transformer(url, format_ids=('18', ))
