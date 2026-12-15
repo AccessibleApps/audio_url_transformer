@@ -1,0 +1,74 @@
+{
+ "id": 56894,
+ "uuid": "b29290cc-dc51-4a12-bcb2-2aa5fece7605",
+ "shortUUID": "o3XdtSYTnv2LYxRsf8Mndz",
+ "name": "OVERGROWN: a feature film project by Blender Studio",
+ "duration": 70,
+ "isLive": false,
+ "url": "https://video.blender.org/videos/watch/b29290cc-dc51-4a12-bcb2-2aa5fece7605",
+ "files": [
+  {
+   "resolution": {
+    "id": 1080,
+    "label": "1080p"
+   },
+   "fileUrl": "https://video.blender.org/object-storage/web_videos/d3f1c1fa-9b39-4049-bc5d-2ca29315fda1-1080.mp4",
+   "fileDownloadUrl": "https://video.blender.org/download/web-videos/b29290cc-dc51-4a12-bcb2-2aa5fece7605-1080.mp4",
+   "size": 23262402,
+   "hasAudio": true,
+   "hasVideo": true
+  },
+  {
+   "resolution": {
+    "id": 480,
+    "label": "480p"
+   },
+   "fileUrl": "https://video.blender.org/object-storage/web_videos/709aa7d2-5d70-42a2-a963-8c87b543a6db-480.mp4",
+   "fileDownloadUrl": "https://video.blender.org/download/web-videos/b29290cc-dc51-4a12-bcb2-2aa5fece7605-480.mp4",
+   "size": 8320545,
+   "hasAudio": true,
+   "hasVideo": true
+  },
+  {
+   "resolution": {
+    "id": 0,
+    "label": "Audio only"
+   },
+   "fileUrl": "https://video.blender.org/object-storage/web_videos/1effe9c9-882d-4eec-8469-f3445d319cd2-0.mp4",
+   "fileDownloadUrl": "https://video.blender.org/download/web-videos/b29290cc-dc51-4a12-bcb2-2aa5fece7605-0.mp4",
+   "size": 2799967,
+   "hasAudio": true,
+   "hasVideo": false
+  }
+ ],
+ "streamingPlaylists": [
+  {
+   "type": 1,
+   "playlistUrl": "https://video.blender.org/object-storage/streaming_playlists/hls/b29290cc-dc51-4a12-bcb2-2aa5fece7605/88b94334-5068-4008-b220-6d8b068c525e-master.m3u8",
+   "files": [
+    {
+     "resolution": {
+      "id": 1080,
+      "label": "1080p"
+     },
+     "fileUrl": "https://video.blender.org/object-storage/streaming_playlists/hls/b29290cc-dc51-4a12-bcb2-2aa5fece7605/69df68e2-6983-42d5-9022-c945507b0839-1080-fragmented.mp4",
+     "fileDownloadUrl": "https://video.blender.org/download/streaming-playlists/hls/videos/b29290cc-dc51-4a12-bcb2-2aa5fece7605-1080-fragmented.mp4",
+     "size": 23256496,
+     "hasAudio": true,
+     "hasVideo": true
+    },
+    {
+     "resolution": {
+      "id": 480,
+      "label": "480p"
+     },
+     "fileUrl": "https://video.blender.org/object-storage/streaming_playlists/hls/b29290cc-dc51-4a12-bcb2-2aa5fece7605/df27a955-cc20-4b0e-828a-ed0cf9d79083-480-fragmented.mp4",
+     "fileDownloadUrl": "https://video.blender.org/download/streaming-playlists/hls/videos/b29290cc-dc51-4a12-bcb2-2aa5fece7605-480-fragmented.mp4",
+     "size": 8315403,
+     "hasAudio": true,
+     "hasVideo": true
+    }
+   ]
+  }
+ ]
+}

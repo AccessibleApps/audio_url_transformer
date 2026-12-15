@@ -106,6 +106,39 @@ class AudioURLTransformer(object):
     raise ValueError("Could not find audio URL in Suno page")
   return audio_match.group(1)
 
+ def transform_peertube(self, url):
+  """A PeerTube watch or embed page on any instance -> a file a player can fetch.
+
+  Asks the instance's REST API (GET /api/v1/videos/<id>) and picks, in order:
+  the audio-only file PeerTube transcodes (resolution 0, no video track), else
+  the smallest web video or HLS fragmented MP4 that carries audio.  A live
+  video has no files; its HLS playlist is returned.
+  """
+  import requests
+  match = self.PEERTUBE_RE.search(url)
+  api = '%s://%s/api/v1/videos/%s' % (match.group(1), match.group(2), match.group(3))
+  response = requests.get(api, timeout=15)
+  response.raise_for_status()
+  video = response.json()
+  return self.peertube_file(video)
+
+ @staticmethod
+ def peertube_file(video):
+  files = list(video.get('files') or [])
+  for playlist in video.get('streamingPlaylists') or []:
+   files.extend(playlist.get('files') or [])
+  files = [f for f in files if f.get('fileUrl') and f.get('hasAudio', True)]
+  if files:
+   def key(f):
+    resolution = (f.get('resolution') or {}).get('id') or 0
+    audio_only = resolution == 0 or f.get('hasVideo') is False
+    return (not audio_only, resolution)
+   return min(files, key=key)['fileUrl']
+  for playlist in video.get('streamingPlaylists') or []:
+   if playlist.get('playlistUrl'):
+    return playlist['playlistUrl']
+  raise ValueError("PeerTube video %s offers no playable file" % video.get('uuid'))
+
  def ensure_youtube_dl(self):
   if self.youtube_dl is None:
    import yt_dlp
@@ -117,6 +150,10 @@ class AudioURLTransformer(object):
  AUDIOBOO_SHORT_RE = re.compile(r'https?://(?:www.)?boo.fm/b(\d+).*')
  AUDIOBOOM_RE = re.compile(r'https?://(?:www.)?audioboom.com/boos/(\d+).*')
  NEW_AUDIOBOOM_RE = re.compile(r'https?://(?:www.)?audioboom.com/posts/(\d+).*')
+ # PeerTube runs on many hosts, so its pages are known by path: /w/<id>,
+ # /videos/watch/<id> and /videos/embed/<id>, with a UUID or short UUID.
+ # /w/p/<id> and /videos/watch/playlist/<id> are playlists, not videos.
+ PEERTUBE_RE = re.compile(r'^(https?)://([^/?#]+)/(?:w|videos/watch|videos/embed)/(?!p/|playlist/)([0-9A-Za-z-]{8,})(?:[/?#]|$)')
 
  matches = {
   re.compile(r'https?://(?:www\.)?suno\.com/s/.+'): transform_suno,
@@ -133,4 +170,5 @@ class AudioURLTransformer(object):
   AUDIOBOO_SHORT_RE: lambda self, url: self.transform_audioboom(url, self.AUDIOBOO_SHORT_RE),
   AUDIOBOOM_RE: lambda self, url: self.transform_audioboom(url, self.AUDIOBOOM_RE),
   NEW_AUDIOBOOM_RE: lambda self, url: self.transform_audioboom(url, self.NEW_AUDIOBOOM_RE),
+  PEERTUBE_RE: transform_peertube,
  }
